@@ -1,6 +1,4 @@
-cmake_minimum_required(VERSION 4.1)
-
-set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "f35a9ac6-8463-4d38-8eec-5d6008153e7d")
+cmake_minimum_required(VERSION 4.5)
 
 if (NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
@@ -9,8 +7,6 @@ endif ()
 project(AdventOfCode LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD         26)
-set(CMAKE_CXX_SCAN_FOR_MODULES ON)
-set(CMAKE_CXX_MODULE_STD       ON)
 set(CMAKE_COLOR_DIAGNOSTICS    ON)
 
 set(SANITIZERS
@@ -57,7 +53,7 @@ function (add_day year day)
         ${year}/${day}/main.cpp
     )
 
-    target_link_libraries(${EXE} advent)
+    target_link_libraries(${EXE} PRIVATE advent)
 
 endfunction ()
 

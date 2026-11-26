@@ -1,4 +1,4 @@
-add_library(advent)
+add_library(advent OBJECT)
 
 target_sources(advent
     PUBLIC FILE_SET HEADERS
