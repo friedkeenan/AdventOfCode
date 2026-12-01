@@ -218,36 +218,113 @@ namespace advent {
     static_assert(advent::modulo(-5,  10) == 5);
     static_assert(advent::modulo(-15, 10) == 5);
 
-    export template<std::size_t NumMaxes, std::ranges::input_range Rng>
-    requires (advent::arithmetic<std::ranges::range_value_t<Rng>>)
-    constexpr auto find_maxes(Rng &&rng) {
-        using Elem = std::ranges::range_value_t<Rng>;
+    /*
+        NOTE: I would maybe prefer to have this
+        return iterators rather than values, but
+        my current GCC implementation does not
+        support non-trivial elements of 'std::inplace_vector'
+        at compile-time, and iterator types may
+        not be (and commonly are not) trivial.
+    */
+    export template<
+        std::size_t NumMaxes,
 
-        std::array<Elem, NumMaxes> maxes = {};
+        std::ranges::forward_range Rng,
+        typename Proj = std::identity,
+
+        std::indirect_strict_weak_order<
+            std::projected<std::ranges::iterator_t<Rng>, Proj>
+        > Comp = std::ranges::less
+    >
+    requires (
+        std::constructible_from<
+            std::ranges::range_value_t<Rng>,
+            std::ranges::range_reference_t<Rng>
+        >
+
+        and std::assignable_from<
+            std::ranges::range_value_t<Rng> &,
+            std::ranges::range_reference_t<Rng>
+        >
+
+        and std::movable<std::ranges::range_value_t<Rng>>
+    )
+    constexpr auto max_elements(Rng &&rng, Comp comp = {}, Proj proj = {}) -> std::inplace_vector<std::ranges::range_value_t<Rng>, NumMaxes>
+    {
         if constexpr (NumMaxes == 0) {
-            return maxes;
+            return {};
         } else {
-            const auto find_min_of_maxes = [&]() -> Elem & {
-                Elem *current_min = &maxes[0];
+            auto it = std::ranges::begin(rng);
+            const auto end = std::ranges::end(rng);
 
-                for (const auto i : std::views::iota(1uz, NumMaxes)) {
-                    if (maxes[i] < *current_min) {
-                        current_min = &maxes[i];
-                    }
+            auto maxes = std::inplace_vector<std::ranges::range_value_t<Rng>, NumMaxes>();
+
+            for (; it != end; ++it) {
+                if (maxes.size() < NumMaxes) {
+                    maxes.push_back(*it);
+
+                    continue;
                 }
 
-                return *current_min;
-            };
+                const auto min_of_maxes = std::ranges::min_element(maxes, comp, proj);
 
-            for (const auto elem : std::forward<Rng>(rng)) {
-                auto &min_of_maxes = find_min_of_maxes();
-
-                if (elem > min_of_maxes) {
-                    min_of_maxes = elem;
+                if (std::invoke(comp, std::invoke(proj, *min_of_maxes), std::invoke(proj, *it))) {
+                    *min_of_maxes = *it;
                 }
             }
 
             return maxes;
+        }
+    }
+
+    export template<
+        std::size_t NumMins,
+
+        std::ranges::forward_range Rng,
+        typename Proj = std::identity,
+
+        std::indirect_strict_weak_order<
+            std::projected<std::ranges::iterator_t<Rng>, Proj>
+        > Comp = std::ranges::less
+    >
+    requires (
+        std::constructible_from<
+            std::ranges::range_value_t<Rng>,
+            std::ranges::range_reference_t<Rng>
+        >
+
+        and std::assignable_from<
+            std::ranges::range_value_t<Rng> &,
+            std::ranges::range_reference_t<Rng>
+        >
+
+        and std::movable<std::ranges::range_value_t<Rng>>
+    )
+    constexpr auto min_elements(Rng &&rng, Comp comp = {}, Proj proj = {}) -> std::inplace_vector<std::ranges::range_value_t<Rng>, NumMins>
+    {
+        if constexpr (NumMins == 0) {
+            return {};
+        } else {
+            auto it = std::ranges::begin(rng);
+            const auto end = std::ranges::end(rng);
+
+            auto mins = std::inplace_vector<std::ranges::range_value_t<Rng>, NumMins>();
+
+            for (; it != end; ++it) {
+                if (mins.size() < NumMins) {
+                    mins.push_back(*it);
+
+                    continue;
+                }
+
+                const auto max_of_mins = std::ranges::max_element(mins, comp, proj);
+
+                if (std::invoke(comp, std::invoke(proj, *it), std::invoke(proj, *max_of_mins))) {
+                    *max_of_mins = *it;
+                }
+            }
+
+            return mins;
         }
     }
 

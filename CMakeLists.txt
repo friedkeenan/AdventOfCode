@@ -43,6 +43,7 @@ set(ADVENT_YEARS
     2023
     2024
     2025
+    2026
 )
 
 function (add_day year day)

@@ -215,7 +215,9 @@ constexpr std::size_t find_monkey_business(Rng &&monkeys) {
         }
     }
 
-    const auto maxes = advent::find_maxes<2>(num_inspected_items);
+    const auto maxes = advent::max_elements<2>(num_inspected_items);
+
+    [[assume(maxes.size() == 2)]];
 
     return maxes[0] * maxes[1];
 }

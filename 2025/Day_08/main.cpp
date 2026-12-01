@@ -172,7 +172,9 @@ constexpr std::size_t multiply_largest_circuit_lengths(Rng &&rng) {
     auto circuit_lengths = JunctionBoxes(JunctionBoxes::ParseBoxLocations(std::forward<Rng>(rng)))
         .circuit_lengths<Connections>();
 
-    const auto max_lengths = advent::find_maxes<AmountLargest>(circuit_lengths);
+    const auto max_lengths = advent::max_elements<AmountLargest>(circuit_lengths);
+
+    [[assume(max_lengths.size() == AmountLargest)]];
 
     return std::ranges::fold_left(max_lengths, 1uz, std::multiplies{});
 }
