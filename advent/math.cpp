@@ -229,7 +229,7 @@ namespace advent {
     export template<
         std::size_t NumMaxes,
 
-        std::ranges::forward_range Rng,
+        std::ranges::input_range Rng,
         typename Proj = std::identity,
 
         std::indirect_strict_weak_order<
@@ -280,7 +280,7 @@ namespace advent {
     export template<
         std::size_t NumMins,
 
-        std::ranges::forward_range Rng,
+        std::ranges::input_range Rng,
         typename Proj = std::identity,
 
         std::indirect_strict_weak_order<
