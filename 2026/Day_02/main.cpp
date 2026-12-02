@@ -108,17 +108,11 @@ constexpr auto longest_program_distance(std::string_view program) -> std::size_t
     }
 
     /*
-        Visited waypoint kinds subtract one from their
-        contribution. due to their first-visited one.
+        Each waypoint kind subtracts one from its
+        contribution, due to either being stepped over,
+        or from being the first waypoint of its kind.
     */
-    longest_distance -= waypoints_visited.count();
-
-    /*
-        Unvisited waypoint kinds also subtract one from
-        the total distance, due to needing to step over
-        them to get to a visited waypoint kind.
-    */
-    longest_distance -= (waypoints_visited.size() - waypoints_visited.count());
+    longest_distance -= waypoints_visited.size();
 
     /*
         However, unvisited waypoint kinds
