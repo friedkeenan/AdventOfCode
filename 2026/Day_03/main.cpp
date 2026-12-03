@@ -15,7 +15,10 @@ struct Forest {
 
         std::size_t result = 0;
 
-        for (const auto x : std::views::iota(coords.x() + 1, self._map.width())) {
+        /* Anything over this will result in overruns when accessing the bottom corners. */
+        auto max_x = std::min(coords.x() - coords.y() + self._map.height(), self._map.width());
+
+        for (const auto x : std::views::iota(coords.x() + 1, max_x)) {
             if (self._map[x, coords.y()] != Tree) {
                 continue;
             }
@@ -23,10 +26,6 @@ struct Forest {
             const auto side_length = x - coords.x();
 
             const auto y = coords.y() + side_length;
-
-            if (y >= self._map.height()) {
-                continue;
-            }
 
             if (self._map[x, y] != Tree) {
                 continue;
