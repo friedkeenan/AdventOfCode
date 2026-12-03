@@ -1026,7 +1026,7 @@ namespace advent {
     };
 
     export template<typename T>
-    struct grid_view : impl::grid<char> {
+    struct grid_view : impl::grid<T> {
         /* Must begin at the start of the grid, and end at the last vertical step. */
         std::span<T> _storage;
 
