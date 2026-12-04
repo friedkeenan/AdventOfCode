@@ -39,14 +39,10 @@ struct Barcode {
     }
 
     constexpr auto min_instructions(this const Barcode self) -> std::size_t {
-        std::size_t cycle_size = 1;
-
-        while (true) {
+        for (const auto cycle_size : std::views::iota(1uz, std::unreachable_sentinel)) {
             if (self._check_cyclable(cycle_size)) {
                 return cycle_size;
             }
-
-            cycle_size += 1;
         }
     }
 };
