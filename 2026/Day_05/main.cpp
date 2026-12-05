@@ -87,7 +87,7 @@ struct Button {
         constexpr auto operator <=>(const Backspace &) const = default;
     };
 
-    /* TODO: Use reflection to gather these? */
+    /* We could use reflection to gather these... but meh. */
     using _storage_t = std::variant<
         Concat,
         Multiply,
