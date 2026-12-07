@@ -107,6 +107,20 @@ namespace advent {
             return result;
         }
 
+        constexpr auto rotate_90_clockwise(this const vector_nd &self) -> vector_nd
+            requires (Size == 2 and advent::signed_type<T>)
+        {
+            return {self.y(), -self.x()};
+        }
+
+        constexpr auto flip(this vector_nd self, const advent::dimension dimension) -> vector_nd
+            requires (advent::signed_type<T>)
+        {
+            self[dimension] = -self[dimension];
+
+            return self;
+        }
+
         constexpr auto operator <=>(const vector_nd &) const = default;
 
         template<typename Other>
